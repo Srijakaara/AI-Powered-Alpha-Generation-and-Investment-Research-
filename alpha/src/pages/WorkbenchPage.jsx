@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Card, Chip } from '@heroui/react'
-import { Search, ArrowRight } from 'lucide-react'
+import { Search, ArrowRight, AlertTriangle } from 'lucide-react'
 import { Header } from '../components/ui/Header'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { PillarBadge } from '../components/ui/PillarBadge'
@@ -9,8 +9,35 @@ import { ConfidenceBar } from '../components/ui/ConfidenceBar'
 import { EmptyState } from '../components/ui/EmptyState'
 import { PRIORITY_DOT } from '../components/ui/colors'
 import { WORKBENCH_QUEUE, PILLAR_OPTIONS, STATUS_OPTIONS, PRIORITY_OPTIONS } from '../mock/workbenchQueue'
+import { INTEGRATIONS } from '../mock/integrations'
+import { useDataSources } from '../context/DataSourceContext'
 
 const INPUT_CLASS = 'h-9 rounded border hairline bg-white px-3 text-sm text-slate-700 outline-none focus:border-[#c7cdf9] focus:ring-4 focus:ring-[#eef2ff]'
+
+function SourceChips({ sourceIds, isEnabled }) {
+  if (!sourceIds || sourceIds.length === 0) return null
+  return (
+    <div className="mt-1 flex flex-wrap gap-1">
+      {sourceIds.map((id) => {
+        const src = INTEGRATIONS.find((i) => i.id === id)
+        if (!src) return null
+        const disabled = !isEnabled(id)
+        return (
+          <span
+            key={id}
+            title={disabled ? `${src.name} — ingestion paused` : src.name}
+            className={`inline-flex items-center gap-1 rounded border px-1.5 py-px text-[10px] font-medium leading-none transition-opacity ${
+              disabled ? 'border-slate-200 bg-slate-100 text-slate-400 opacity-70' : src.chipColor
+            }`}
+          >
+            {disabled && <AlertTriangle className="h-2.5 w-2.5" />}
+            {src.abbr}
+          </span>
+        )
+      })}
+    </div>
+  )
+}
 
 function WorkbenchPage() {
   const navigate = useNavigate()
@@ -26,6 +53,7 @@ function WorkbenchPage() {
     initialStatus && STATUS_OPTIONS.includes(initialStatus) ? initialStatus : 'all',
   )
   const [priority, setPriority] = useState('all')
+  const { isEnabled } = useDataSources()
 
   useEffect(() => {
     const t = setTimeout(() => setLoading(false), 500)
@@ -129,6 +157,7 @@ function WorkbenchPage() {
                   <td className="px-2 py-3">
                     <div className="font-semibold text-slate-800">{item.ticker}</div>
                     <div className="nums text-[11px] text-slate-400">{item.id} &middot; {item.name}</div>
+                    <SourceChips sourceIds={item.sourceIds} isEnabled={isEnabled} />
                   </td>
                   <td className="px-2 py-3">
                     <StatusBadge status={item.status} />

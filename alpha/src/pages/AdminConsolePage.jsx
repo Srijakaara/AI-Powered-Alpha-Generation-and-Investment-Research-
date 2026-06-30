@@ -7,31 +7,36 @@ import { ADMIN_USERS } from '../mock/adminUsers'
 import { AUTONOMY_RULES } from '../mock/autonomyRules'
 import { INTEGRATIONS } from '../mock/integrations'
 import { MODEL_REGISTRY } from '../mock/modelRegistry'
+import { useDataSources } from '../context/DataSourceContext'
 
-const healthyCount = INTEGRATIONS.filter((i) => i.status === 'healthy').length
-const unhealthyCount = INTEGRATIONS.length - healthyCount
+const unhealthyCount = INTEGRATIONS.filter((i) => i.status !== 'healthy').length
 const activeModelCount = MODEL_REGISTRY.filter((m) => m.status === 'active').length
 const deprecatedModelCount = MODEL_REGISTRY.length - activeModelCount
 
-const HUB_LINKS = [
-  {
-    to: '/admin/autonomy', title: 'Autonomy Envelope', icon: SlidersHorizontal,
-    description: 'Which decisions the AI may resolve without a human.',
-    summary: `${AUTONOMY_RULES.length} rules configured`,
-  },
-  {
-    to: '/admin/integrations', title: 'Integrations', icon: Plug,
-    description: 'Live health for every external system the platform depends on.',
-    summary: `${unhealthyCount} degraded/down · ${healthyCount} healthy`, warn: unhealthyCount > 0,
-  },
-  {
-    to: '/admin/models', title: 'AI Model Registry', icon: Cpu,
-    description: 'Accuracy, training data, and fairness checks per model.',
-    summary: `${activeModelCount} active · ${deprecatedModelCount} deprecated`,
-  },
-]
-
 function AdminConsolePage() {
+  const { enabledCount, disabledCount } = useDataSources()
+
+  const HUB_LINKS = [
+    {
+      to: '/admin/autonomy', title: 'Autonomy Envelope', icon: SlidersHorizontal,
+      description: 'Which decisions the AI may resolve without a human.',
+      summary: `${AUTONOMY_RULES.length} rules configured`,
+    },
+    {
+      to: '/admin/integrations', title: 'Data Sources & Integrations', icon: Plug,
+      description: 'Enable or disable data sources. Monitor live health of every connected system.',
+      summary: disabledCount > 0
+        ? `${disabledCount} source${disabledCount > 1 ? 's' : ''} paused · ${enabledCount} active`
+        : `${enabledCount} sources active${unhealthyCount > 0 ? ` · ${unhealthyCount} degraded` : ''}`,
+      warn: disabledCount > 0 || unhealthyCount > 0,
+    },
+    {
+      to: '/admin/models', title: 'AI Model Registry', icon: Cpu,
+      description: 'Accuracy, training data, and fairness checks per model.',
+      summary: `${activeModelCount} active · ${deprecatedModelCount} deprecated`,
+    },
+  ]
+
   return (
     <div className="w-full space-y-7 px-4 py-6 sm:px-6 lg:px-8">
       <Header
@@ -48,7 +53,13 @@ function AdminConsolePage() {
       <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-4">
         <StatCard icon={Users} color="indigo" value={ADMIN_USERS.length} label="Active Users" />
         <StatCard icon={Cpu} color="indigo" value={MODEL_REGISTRY.length} label="AI Models" />
-        <StatCard icon={Plug} color="amber" value={INTEGRATIONS.length} label="Integrations" />
+        <StatCard
+          icon={Plug}
+          color={disabledCount > 0 ? 'amber' : 'indigo'}
+          value={enabledCount}
+          label="Active Sources"
+          valueClassName={disabledCount > 0 ? 'text-amber-600' : undefined}
+        />
         <StatCard icon={SlidersHorizontal} color="indigo" value={AUTONOMY_RULES.length} label="Autonomy Rules" />
       </div>
 

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { AuditLogProvider } from './context/AuditLogContext'
+import { DataSourceProvider } from './context/DataSourceContext'
 import NavBar from './components/NavBar'
 import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -45,9 +46,11 @@ function App() {
   return (
     <AuthProvider>
       <AuditLogProvider>
-        <BrowserRouter>
-          <SiteFrame />
-        </BrowserRouter>
+        <DataSourceProvider>
+          <BrowserRouter>
+            <SiteFrame />
+          </BrowserRouter>
+        </DataSourceProvider>
       </AuditLogProvider>
     </AuthProvider>
   )

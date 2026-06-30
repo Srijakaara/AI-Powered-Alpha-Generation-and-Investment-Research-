@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Card, Chip } from '@heroui/react'
-import { ArrowLeft, Bot, Clock, CheckCircle2, AlertTriangle, Shield } from 'lucide-react'
+import { ArrowLeft, Bot, Clock, CheckCircle2, AlertTriangle, Shield, PauseCircle } from 'lucide-react'
 import { Header } from '../components/ui/Header'
 import { StatusBadge } from '../components/ui/StatusBadge'
 import { PillarBadge } from '../components/ui/PillarBadge'
 import { ConfidenceBar } from '../components/ui/ConfidenceBar'
 import { AUDIT_TRAIL } from '../mock/auditTrail'
+import { INTEGRATIONS } from '../mock/integrations'
+import { healthStatus } from '../components/ui/colors'
+import { useDataSources } from '../context/DataSourceContext'
 
 function StepBadge({ n }) {
   return (
@@ -25,11 +28,47 @@ function CardHeading({ n, title }) {
   )
 }
 
+function SourceProvenanceRow({ sourceIds, isEnabled }) {
+  if (!sourceIds || sourceIds.length === 0) return null
+  return (
+    <div>
+      <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Data Sources</div>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {sourceIds.map((id) => {
+          const src = INTEGRATIONS.find((i) => i.id === id)
+          if (!src) return null
+          const health = healthStatus(src.status)
+          const disabled = !isEnabled(id)
+          return (
+            <div
+              key={id}
+              className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[12px] transition-opacity ${
+                disabled
+                  ? 'border-slate-200 bg-slate-50 opacity-60'
+                  : `${src.chipColor}`
+              }`}
+            >
+              {disabled
+                ? <PauseCircle className="h-3 w-3 text-slate-400" />
+                : <span className={`h-2 w-2 rounded-full ${health.dot}`} />}
+              <span className="font-medium">{src.name}</span>
+              {disabled && (
+                <span className="ml-0.5 text-[10px] text-slate-400">(paused)</span>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
 function AuditDetailPage() {
   const { decisionId } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
   const [loading, setLoading] = useState(true)
+  const { isEnabled } = useDataSources()
 
   useEffect(() => {
     const t = setTimeout(() => setLoading(false), 400)
@@ -140,6 +179,7 @@ function AuditDetailPage() {
               <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Event</div>
               <p className="mt-1 text-[13px] leading-relaxed text-slate-700">{decision.eventText}</p>
             </div>
+            <SourceProvenanceRow sourceIds={decision.sourceIds} isEnabled={isEnabled} />
             <div className="flex flex-wrap gap-1.5 pt-1">
               {decision.tags.map((tag) => (
                 <Chip key={tag} size="sm" variant="soft" color="default" className="bg-slate-100 text-slate-500">
