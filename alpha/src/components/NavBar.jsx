@@ -21,7 +21,8 @@ function Brand() {
 
 function HomeBrand() {
   return (
-    <NavLink to="/" end className="flex items-center">
+    <NavLink to="/" end className="flex items-center gap-2">
+      <img src="/ascend-alpha-logo.svg" alt="Ascend Alpha" className="h-8 w-8" />
       <span className="text-sm font-semibold tracking-tight text-slate-900">Ascend Alpha</span>
     </NavLink>
   )
