@@ -72,14 +72,14 @@ function AuditLogPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative">
+        <div className="relative w-full sm:w-64">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search decision ID, investor, or actor&hellip;"
-            className={`${SELECT_CLS} w-64 pl-9`}
+            className={`${SELECT_CLS} w-full pl-9`}
           />
         </div>
         <select value={pillar} onChange={(e) => setPillar(e.target.value)} className={SELECT_CLS}>

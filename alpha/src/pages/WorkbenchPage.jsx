@@ -87,14 +87,14 @@ function WorkbenchPage() {
       />
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative">
+        <div className="relative w-full sm:w-64">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search ticker, name, or detail&hellip;"
-            className={`${INPUT_CLASS} w-64 pl-9`}
+            className={`${INPUT_CLASS} w-full pl-9`}
           />
         </div>
         <select value={pillar} onChange={(e) => setPillar(e.target.value)} className={INPUT_CLASS}>
@@ -129,8 +129,8 @@ function WorkbenchPage() {
           />
         </Card>
       ) : (
-        <Card className="surface-card p-0">
-          <table className="w-full text-[13px]">
+        <Card className="surface-card overflow-x-auto p-0">
+          <table className="w-full min-w-[640px] text-[13px]">
             <thead>
               <tr className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
                 <th className="w-10 px-4 py-3" />

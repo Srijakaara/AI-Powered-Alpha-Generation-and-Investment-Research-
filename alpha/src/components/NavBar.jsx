@@ -45,15 +45,15 @@ function NavBar() {
 
   if (isHome) {
     return (
-      <nav className="h-20 sticky top-0 z-50 flex items-center justify-between border-b border-border bg-white/80 backdrop-blur-md px-6 md:px-12">
+      <nav className="h-20 sticky top-0 z-50 flex items-center justify-between border-b border-border bg-white/80 backdrop-blur-md px-4 sm:px-6 md:px-12">
         <HomeBrand />
-        <div className="flex items-center gap-3">
-          <a href="#pillars" className="text-sm font-medium text-zinc-600 hover:text-indigo-600">Features</a>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <a href="#pillars" className="hidden text-sm font-medium text-zinc-600 hover:text-indigo-600 sm:inline">Features</a>
           <Link
             to="/dashboard"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white! transition-colors hover:bg-indigo-700"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-indigo-600 px-3 py-2 text-sm font-semibold text-white! transition-colors hover:bg-indigo-700 sm:px-4"
           >
-            Go to Dashboard
+            <span className="hidden sm:inline">Go to </span>Dashboard
           </Link>
         </div>
       </nav>

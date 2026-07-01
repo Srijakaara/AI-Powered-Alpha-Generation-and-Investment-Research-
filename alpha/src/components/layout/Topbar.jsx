@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { Search, RefreshCw, Bell, LogOut, X, Briefcase, Satellite, FileSearch, PieChart, History } from 'lucide-react'
+import { Search, RefreshCw, Bell, LogOut, X, Briefcase, Satellite, FileSearch, PieChart, History, Menu } from 'lucide-react'
 import { useAuth } from '../../context/useAuth'
 import { statusTone } from '../ui/colors'
 import { AUDIT_TRAIL } from '../../mock/auditTrail'
@@ -174,7 +174,7 @@ function SearchBar() {
   )
 }
 
-export function Topbar() {
+export function Topbar({ onMenuClick }) {
   const { persona, logout } = useAuth()
   const navigate = useNavigate()
 
@@ -187,7 +187,14 @@ export function Topbar() {
   }
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b hairline bg-white/80 px-5 backdrop-blur-md">
+    <header className="flex h-14 shrink-0 items-center gap-2 border-b hairline bg-white/80 px-3 backdrop-blur-md sm:gap-3 sm:px-5">
+      <button
+        type="button"
+        onClick={onMenuClick}
+        className="grid h-9 w-9 shrink-0 place-items-center rounded text-slate-500 hover:bg-slate-50 md:hidden"
+      >
+        <Menu size={18} />
+      </button>
       <SearchBar />
 
       <div className="ml-auto flex items-center gap-1.5">
